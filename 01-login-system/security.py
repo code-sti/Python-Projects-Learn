@@ -1,8 +1,82 @@
 import hashlib
 import secrets
 import hmac
+import string
+import re
+
+from exceptions import WeakPasswordError, InvalidUsernameError
 
 ITERATIONS = 600_000
+
+def validate_password(password, username=''):
+
+    if len(password) < 10:
+        raise WeakPasswordError(
+            "Password must be at least 10 characters long."
+        )
+
+    if not any(c.isupper() for c in password):
+        raise WeakPasswordError(
+            "Password must contain an uppercase letter."
+        )
+
+    if not any(c.islower() for c in password):
+        raise WeakPasswordError(
+            "Password must contain a lowercase letter."
+        )
+
+    if not any(c.isdigit() for c in password):
+        raise WeakPasswordError(
+            "Password must contain a digit."
+        )
+
+    if not any(c in string.punctuation for c in password):
+        raise WeakPasswordError(
+            "Password must contain a special character."
+        )
+
+    if username and username.lower() in password.lower():
+        raise WeakPasswordError(
+            "Password must not contain your username."
+        )
+
+    common_passwords = {
+        "password",
+        "12345678",
+        "qwerty123"
+    }
+
+    if password.lower() in common_passwords:
+        raise WeakPasswordError(
+            "This password is too common. Choose another one."
+        )
+
+    return True
+
+
+# """test - password strength validation"""
+# for pw in ['abc', 'password123', 'alllowercase1!', 'Str0ng#Pass99']:
+#     try:
+#         validate_password(pw, 'alice')
+#         print(pw, '-> accepted')
+#     except WeakPasswordError as e:
+#         print(pw, '-> rejected:', e)
+
+
+def validate_username(username):
+
+    # Remove extra spaces and convert to lowercase
+    name = username.strip().lower()
+
+    # Check username format
+    if not re.fullmatch('[a-z0-9_]{3,20}', name):
+        raise InvalidUsernameError(
+            "Username must contain 3-20 characters (letters, numbers, underscores only)."
+        )
+
+    # Return cleaned username
+    return name
+
 
 def hash_password(password):
 
@@ -45,7 +119,9 @@ def verify_password(password, salt_hex, hash_hex):
         return False
 
 
-"""test"""
+
+
+# """test : for password hashing"""
 
 # import time
 # from security import hash_password, verify_password
@@ -57,3 +133,6 @@ def verify_password(password, salt_hex, hash_hex):
 # print(verify_password('wrong', salt, h))
 # salt2, h2 = hash_password('MyPass#123')
 # print(h == h2)
+
+
+    
