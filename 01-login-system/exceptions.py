@@ -45,7 +45,12 @@ class NotLoggedInError(AuthError):
         super().__init__(message)
 
 
-try:
-    raise WeakPasswordError
-except AuthError as error:
-    print(error)
+# test
+# from exceptions import *
+
+# try:
+#     raise UserExistsError()
+# except AuthError as e:
+#     print(type(e).__name__, '-', e)
+
+# print(issubclass(WeakPasswordError, AuthError))
