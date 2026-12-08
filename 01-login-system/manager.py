@@ -8,7 +8,9 @@ from exceptions import (
     InvalidUsernameError,
     InvalidCredentialsError,
     AccountLockedError,
-    AuthError
+    AuthError,
+    NotLoggedInError,
+    WeakPasswordError
 )
 
 class AuthManager:
@@ -18,6 +20,13 @@ class AuthManager:
         self._path = path
         self._users = load_users(path)
         self._current_user = None
+
+    @property
+    def current_user(self):
+        if self._current_user is None:
+            return None
+
+        return self._current_user.username
 
     def register(self, username, password):
         username = validate_username(username)
@@ -100,10 +109,74 @@ class AuthManager:
             # Return username
             return username
 
-m = AuthManager('data/test_users.json')
-attempts = [('nobody', 'x'), ('alice', 'bad1'), ('alice', 'bad2'), ('alice', 'bad3'), ('alice', 'Str0ng#Pass99')]
-for name, pw in attempts:
-    try:
-        print('logged in:', m.login(name, pw))
-    except AuthError as e:
-        print(type(e).__name__, '-', e)
+# m = AuthManager('data/test_users.json')
+# attempts = [('nobody', 'x'), ('alice', 'bad1'), ('alice', 'bad2'), ('alice', 'bad3'), ('alice', 'Str0ng#Pass99')]
+# for name, pw in attempts:
+#     try:
+#         print('logged in:', m.login(name, pw))
+#     except AuthError as e:
+#         print(type(e).__name__, '-', e)
+
+    def logout(self):
+        self._current_user = None
+
+
+
+    def _require_login(self):
+        if self._current_user is None:
+            raise NotLoggedInError("You must be logged in to perform this action.")
+
+
+# m = AuthManager('data/test_users2.json')
+# # m.register('carolina', 'Str0ng#Pass99')
+# # print(m.current_user)
+# m.login('carol', 'Str0ng#Pass99')
+# print(m.current_user)
+# m.logout()
+# print(m.current_user)
+
+
+    def change_password(self, old_password, new_password):
+
+        # 1. Make sure someone is logged in
+        self._require_login()
+
+        # 2. Get the currently logged-in user
+        user = self._current_user
+
+        # 3. Check whether the account is locked
+        if user.locked:
+            raise AccountLockedError(
+                "Your account is locked. Please contact support."
+            )
+
+        # 4. Verify the old password
+        if not user.check_password(old_password):
+
+            # Count the failed attempt
+            user.record_failed_attempt()
+
+            # Save the updated failed-attempt count
+            save_users(self._path, self._users)
+
+            raise InvalidCredentialsError(
+                "Current password is incorrect."
+            )
+
+        # 5. Validate the new password
+        validate_password(new_password, user.username)
+
+        # 6. Prevent reusing the old password
+        if new_password == old_password:
+            raise WeakPasswordError(
+                "New password must be different from the current password."
+            )
+
+        # 7. Set the new password (generates a new salt and hash)
+        user.set_password(new_password)
+
+        # 8. Reset failed attempts after successful change
+        user.reset_attempts()
+
+        # 9. Save the updated user
+        save_users(self._path, self._users)
