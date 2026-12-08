@@ -44,7 +44,11 @@ class NotLoggedInError(AuthError):
     def __init__(self, message="You must be logged in to perform this action."):
         super().__init__(message)
 
+class StorageError(AuthError):
+    """Raised When an error to save or load in file"""
 
+    def __init__(self, *args):
+        super().__init__(*args)
 # test
 # from exceptions import *
 

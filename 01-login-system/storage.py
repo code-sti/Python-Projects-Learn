@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from models import User
-from auth_errors import StorageError
+from exceptions import StorageError
 
 
 def load_users(path):
@@ -103,3 +103,11 @@ def save_users(path, users):
         raise StorageError(
             "Unable to save users. Please check file permissions and disk space."
         ) from error
+
+# u = User('alice')
+# u.set_password('Str0ng#Pass99')
+# save_users('data/users.json', {'alice': u})
+
+# users = load_users('data/users.json')
+# print(list(users))
+# print(users['alice'].check_password("Str0ng#Pass99"))
