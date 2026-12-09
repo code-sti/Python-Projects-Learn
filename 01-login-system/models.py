@@ -68,12 +68,12 @@ class User:
 
 
 
-u = User('alice')
-print(u)
-u.set_password('Str0ng#Pass99')
-print(u.check_password('nope'))
-for _ in range(3):
-    u.record_failed_attempt()
-print(u.locked, u.failed_attempts)
-print(repr(u))
-print(u.__dict__.keys())
+# u = User('alice')
+# print(u)
+# u.set_password('Str0ng#Pass99')
+# print(u.check_password('nope'))
+# for _ in range(3):
+#     u.record_failed_attempt()
+# print(u.locked, u.failed_attempts)
+# print(repr(u))
+# print(u.__dict__.keys())
