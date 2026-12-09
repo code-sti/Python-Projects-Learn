@@ -1,6 +1,18 @@
-.venv/
+# Python
 __pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Pytest
 .pytest_cache/
+
+# Application data
 data/
-*.log
+
+# Environment secrets
 .env
+
+# Logs
+*.log

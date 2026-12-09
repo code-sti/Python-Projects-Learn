@@ -97,17 +97,17 @@ class AuthManager:
                 "Invalid username or password."
             )
 
-            # 5. Successful login: reset failed attempts
-            user.reset_attempts()
+        # 5. Successful login: reset failed attempts
+        user.reset_attempts()
 
-            # Save reset attempts
-            save_users(self._path, self._users)
+        # Save reset attempts
+        save_users(self._path, self._users)
 
-            # Set current logged-in user
-            self._current_user = user
+        # Set current logged-in user
+        self._current_user = user
 
-            # Return username
-            return username
+        # Return username
+        return username
 
 # m = AuthManager('data/test_users.json')
 # attempts = [('nobody', 'x'), ('alice', 'bad1'), ('alice', 'bad2'), ('alice', 'bad3'), ('alice', 'Str0ng#Pass99')]
